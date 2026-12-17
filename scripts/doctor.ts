@@ -3,7 +3,7 @@ import { check, checkIgnore, cli, config, report, run } from "./lib/state"
 
 cli(import.meta.url, [], async () => {
   const [major = 0, minor = 0] = process.versions.node.split(".").map(Number)
-  check(major > 22 || major === 22 && minor >= 12, "Install Node >=22.12.0")
+  check(major > 22 || major === 22 && minor >= 19, "Install Node >=22.19.0")
   checkIgnore()
   const site = config()
   run("npx", "--no-install", "wrangler", "--version")

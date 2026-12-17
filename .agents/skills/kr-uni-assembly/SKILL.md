@@ -41,7 +41,7 @@ INIT
    - `ALERT_WEBHOOK_URL` (**선택**): 관리자 로그인 실패·파기 요청 등 중요 보안 이벤트 발생 시 알림을 받을 Slack/Discord HTTPS 웹훅 URL
 
 ### Phase 3 — Cloudflare 멱등 자동 프로비저닝 & Zero-Leak 시크릿 주입
-1. `npm run doctor -- --json`으로 Node(`>=22.12`), Wrangler, `.gitignore`, Cloudflare API 토큰 권한을 점검한다.
+1. `npm run doctor -- --json`으로 Node(`>=22.19`), Wrangler, `.gitignore`, Cloudflare API 토큰 권한을 점검한다.
 2. `npm run verify:mail-dns -- --json`으로 발신 도메인의 SPF·DKIM·DMARC·MX를 확인한다.
 3. `npm run cf:provision -- --json`으로 D1(`apac`), `wrangler.jsonc`(`workers_dev: false`, `preview_urls: false`, `run_worker_first: true`), Turnstile 위젯, WAF KR-only 규칙 안전 병합, Edge Rate Limit, Custom Domain을 멱등 설정한다.
 4. `npm run cf:secrets -- --json`은 로컬 터미널(에코-오프 TTY 또는 `chmod 0600 .secrets.local`)에서만 메일 키·`ADMIN_EMAIL`(학교 도메인 검증)·선택 `ALERT_WEBHOOK_URL`을 읽어 `wrangler secret bulk -` stdin으로 주입한다.

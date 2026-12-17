@@ -68,7 +68,7 @@ OO대학교 학생총회 소집 요구 서명 사이트 만들어서 배포해�
 ## 직접 설정 · 배포하기
 
 ### 사전 준비물
-- **Node.js `>= 22.12.0`**
+- **Node.js `>= 22.19.0`**
 - **Cloudflare 계정** (무료 요금제 가능) 및 본인 소유 도메인 1개 (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ZONE_ID`, API 토큰)
 - **메일 발송 서비스 1곳**: Resend(기본, 무료 구간 제공) · Brevo · AWS SES 중 선택 + 발신 도메인 SPF/DKIM/DMARC 설정 (`.ac.kr`/`.edu` 발신 사칭 불가)
 - **총대 본인 학교 이메일 (`ADMIN_EMAIL`)**: 추후 명부 영구 파기 시 6자리 승인번호를 받을 필수 계정
