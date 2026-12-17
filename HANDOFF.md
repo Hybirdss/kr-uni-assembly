@@ -28,15 +28,17 @@ npm run handover:rotate
 
 ## 3. 명부 내보내기 및 총학생회 제출
 
-1. 서명 접수를 마감하려면 아래 두 방법 중 하나로 `SIGNATURES_CLOSED`를 `"1"`로 전환하세요(현황 조회·철회·`/admin` 관리는 계속 동작하며 신규 OTP 요청과 서명 제출만 `403 SIGNATURES_CLOSED`로 닫힙니다).
-   - **Cloudflare 대시보드**: `Workers & Pages → kr-uni-assembly-<presetId> → Settings → Variables and Secrets`에서 `SIGNATURES_CLOSED` 값을 `1`로 수정 후 저장(즉시 반영).
-   - **CLI 재배포**: `wrangler.jsonc`의 `vars.SIGNATURES_CLOSED`를 `"1"`로 바꾼 뒤 `npm run deploy -- --record-verified && npm run deploy` 실행.
-   - 재개가 필요하면 같은 위치에서 `"0"`으로 되돌립니다.
+1. 서명 접수를 마감하거나 다시 열려면 터미널에서 아래 한 줄을 실행하세요(현황 조회·철회·`/admin` 관리는 계속 동작하며 신규 OTP 요청과 서명 제출만 `403 SIGNATURES_CLOSED`로 닫힙니다).
+   ```sh
+   npm run close    # 접수 마감
+   npm run reopen   # 다시 열기
+   ```
+   Cloudflare 대시보드(`Workers & Pages → kr-uni-assembly-<presetId> → Settings → Variables and Secrets`)에서 `SIGNATURES_CLOSED` 값을 `1` / `0`으로 직접 바꿀 수도 있습니다.
 2. 국내에서 공개 주소 뒤에 `/admin`을 붙여 로그인한 뒤 사유를 입력해 `signatures.csv`를 내보내세요. 파일은 `UTF-8 BOM`으로 저장되어 Excel·한셀에서 한글이 깨지지 않으며, 컬럼은 `status(enrolled/alumni), name, student_id, department, email_domain, signed_at`이고 개인 이메일 앞부분은 제외됩니다.
 3. 총학생회칙의 소집 요건에 맞춰 `status=enrolled`(재학생) 건수와 전체 건수를 확인한 뒤, 아래 명령(`rhwp` 필요, 상세 절차는 `.agents/skills/kr-uni-legal-doc/SKILL.md`)으로 흑백 법률·공문서 형식의 **「학생총회 소집 요구서 및 연서명부」(`.hwpx` + `.pdf`)**를 생성할 수 있습니다.
 
 ```sh
-npm run doc:export -- --csv signatures.csv --out-dir exports --representative "<총대 성명>" --contact "<연락처>" --json
+npm run doc:export -- --csv signatures.csv
 ```
 
 4. 생성된 문서와 원본 CSV는 암호화된 압축 파일(ZIP/PDF, 비밀번호는 별도 채널 전달) 또는 인쇄본으로 고지한 수령자(총학생회·중앙운영위원회)에게 공식 제출하고 접수 확인을 받으세요. GitHub나 단체 채팅방에는 절대 올리지 마세요.

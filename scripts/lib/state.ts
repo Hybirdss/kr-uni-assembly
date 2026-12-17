@@ -1,7 +1,8 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto"
-import { existsSync, lstatSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
+import { closeSync, constants, existsSync, fstatSync, lstatSync, openSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
 import { spawnSync } from "node:child_process"
 import { pathToFileURL } from "node:url"
+import { parseEnv } from "node:util"
 import ts from "typescript"
 import * as v from "valibot"
 import { SiteConfigSchema, UniversityCatalogSchema } from "../../src/shared/schema"
@@ -126,6 +127,23 @@ export function migrate(name: string) {
   run("npx", "wrangler", "d1", "migrations", "apply", name, "--remote")
 }
 
+export function localSecrets(): Record<string, string | undefined> {
+  const path = ".secrets.local"
+  if (!lstatSync(path, { throwIfNoEntry: false })) return {}
+  const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+  try {
+    const stat = fstatSync(fd)
+    check(stat.isFile() && stat.uid === process.getuid?.() && (stat.mode & 0o7777) === 0o600, "Require owned 0600 .secrets.local (chmod 600 .secrets.local)")
+    return parseEnv(readFileSync(fd, "utf8"))
+  } finally { closeSync(fd) }
+}
+
+export function hydrateSecretsEnv() {
+  for (const [key, value] of Object.entries(localSecrets())) {
+    if (value && !process.env[key]) process.env[key] = value
+  }
+}
+
 export function report(phase: string, next_action = "", artifacts: object = {}, warnings: string[] = []) {
   return { ok: true, phase, next_action, artifacts, warnings }
 }
@@ -134,6 +152,7 @@ export function cli(url: string, flags: string[], main: (args: string[]) => Prom
   const args = process.argv.slice(2)
   const json = args.includes("--json")
   async function execute() {
+    hydrateSecretsEnv()
     for (let i = 0; i < args.length; i++) {
       const arg = args[i]!
       check(arg === "--json" || flags.includes(arg), "Unsupported argument")

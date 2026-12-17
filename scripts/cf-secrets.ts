@@ -1,7 +1,6 @@
 import { createHash, randomBytes } from "node:crypto"
-import { closeSync, constants, fstatSync, ftruncateSync, lstatSync, openSync, readFileSync, writeFileSync } from "node:fs"
+import { closeSync, constants, fstatSync, ftruncateSync, lstatSync, openSync, writeFileSync } from "node:fs"
 import { spawnSync } from "node:child_process"
-import { parseEnv } from "node:util"
 import { createInterface } from "node:readline/promises"
 import * as v from "valibot"
 import { hashAdminPassword } from "../src/server/lib/crypto"
@@ -9,18 +8,7 @@ import { safeWebhookUrl } from "../src/server/lib/monitor"
 import { resolveAllowedEmailDomains, validateAndCanonicalizeEmail } from "../src/shared/identity"
 import { UniversityCatalogSchema } from "../src/shared/schema"
 import { account, api } from "./lib/cf-api"
-import { check, checkIgnore, cli, read, report, target, testKey, verifyOrganizerReceipt } from "./lib/state"
-
-export function localSecrets() {
-  const path = ".secrets.local"
-  if (!lstatSync(path, { throwIfNoEntry: false })) return {}
-  const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
-  try {
-    const stat = fstatSync(fd)
-    check(stat.isFile() && stat.uid === process.getuid?.() && (stat.mode & 0o7777) === 0o600, "Require owned 0600 .secrets.local")
-    return parseEnv(readFileSync(fd, "utf8"))
-  } finally { closeSync(fd) }
-}
+import { check, checkIgnore, cli, localSecrets, read, report, target, testKey, verifyOrganizerReceipt } from "./lib/state"
 
 export async function prompt(key: string) {
   check(process.stdin.isTTY && process.stderr.isTTY, "Provide credentials in 0600 .secrets.local or use a TTY")

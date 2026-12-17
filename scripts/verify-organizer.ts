@@ -4,8 +4,8 @@ import * as v from "valibot"
 import { sendOtpEmail } from "../src/server/lib/email"
 import { resolveAllowedEmailDomains, validateAndCanonicalizeEmail } from "../src/shared/identity"
 import { UniversityCatalogSchema } from "../src/shared/schema"
-import { localSecrets, prompt } from "./cf-secrets"
-import { check, checkIgnore, cli, config, organizerEmailHash, read, report, update } from "./lib/state"
+import { prompt } from "./cf-secrets"
+import { check, checkIgnore, cli, config, localSecrets, organizerEmailHash, read, report, update } from "./lib/state"
 
 function maskEmail(email: string) {
   const [local = "", domain = ""] = email.split("@")

@@ -11,7 +11,8 @@ description: 한국 324개 대학 학생총회 소집 요구 서명 오픈소스
 - 사용자가 비개발자·학생 총대일 수 있으므로, Cloudflare·DNS·WAF·시크릿 같은 용어를 쉬운 말로 풀어 설명한다.
 - 매 단계가 끝날 때 **① 지금 완료된 것, ② 사용자가 확인할 사항, ③ 다음 단계**를 2~3줄로 명확히 안내한다.
 - Cloudflare 계정·도메인·메일 서비스(Resend/Brevo/SES)가 아직 준비되지 않았으면, 어디서 무료 계정을 만들고 어느 메뉴에서 값(`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ZONE_ID`, API 토큰, 메일 키)을 가져오는지 단계별로 안내한다.
-- 단, **API 키·비밀번호·인증번호(OTP)는 절대 채팅으로 받지 말고** 사용자가 로컬 터미널 비공개 프롬프트 또는 `chmod 0600 .secrets.local`에만 직접 입력하도록 안내한다.
+- 단, **API 키·비밀번호·인증번호(OTP)는 절대 채팅으로 받지 말고** 사용자가 로컬 터미널에서 `npm run setup`(대화형 설정·`0600 .secrets.local` 자동 생성) 또는 비공개 프롬프트에 직접 입력하도록 안내한다. `.secrets.local`에 저장된 값은 모든 CLI 명령(`doctor`, `verify:organizer`, `cf:provision`, `cf:secrets`, `deploy`, `launch`, `close`, `handover:*`)에서 자동 로드된다.
+- 사용자가 직접 한 번에 진행하기를 원하면 `npm run setup` → `npm run launch` 2단계 원스톱 명령을 우선 안내할 수 있다.
 
 ## 5단계 결정론 배포 FSM (`.deploy-state.json`)
 
@@ -71,8 +72,8 @@ INIT
 
 ### Phase 5 — 접수 마감 · 명부 문서화 · 총대 인수인계 · 승인 파기
 1. **총대 이관**: `npm run handover:guide`를 확인하고 새 총대 터미널에서 먼저 **`npm run verify:organizer`**로 새 총대 본인 학교 이메일을 인증한 뒤 `npm run handover:rotate`로 관리자 비밀번호·`ADMIN_EMAIL`·세션/OTP 페퍼·메일 키를 교체하고 초기 구축자 권한을 회수한다.
-2. **접수 마감**: Cloudflare 대시보드(`Workers & Pages → Settings → Variables`) 또는 `wrangler.jsonc`에서 `SIGNATURES_CLOSED`를 `"1"`로 변경한다.
-3. **명부 내보내기 & 법률문서 생성**: 총대가 `/admin`에서 `signatures.csv`를 내려받은 뒤, `.agents/skills/kr-uni-legal-doc/SKILL.md`에 따라 `npm run doc:export`로 정통 흑백 법률문서 형식의 `.hwpx`·`.pdf` 제출본을 생성한다.
+2. **접수 마감·재개**: 터미널에서 `npm run close` / `npm run reopen` 한 줄로 전환한다(또는 Cloudflare 대시보드에서 `SIGNATURES_CLOSED`를 `"1"`/`"0"`으로 변경).
+3. **명부 내보내기 & 법률문서 생성**: 총대가 `/admin`에서 `signatures.csv`를 내려받은 뒤, `.agents/skills/kr-uni-legal-doc/SKILL.md`에 따라 `npm run doc:export -- --csv signatures.csv`로 정통 흑백 법률문서 형식의 `.hwpx`·`.pdf` 제출본을 생성한다.
 4. **승인 기반 영구 파기**: 서명·키·인프라 파기는 **절대 자동 실행하지 않는다**. 제출·요건 확인 종료 후 **총대의 명시적 허락**이 있을 때만 `/admin`에서 본인 학교 이메일(`ADMIN_EMAIL`) 6자리 승인번호 + 비밀번호 + `PURGE-ALL-SIGNATURES` + 승인 체크박스로 파기하고, 이후 `npm run handover:purge-infra`(`APPROVE` + 확인 문구)로 암호화 키·D1을 삭제한다.
 
 ## 절대 금지 가드레일

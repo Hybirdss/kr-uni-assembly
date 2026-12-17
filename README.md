@@ -66,103 +66,69 @@ OO대학교 학생총회 소집 요구 서명 사이트 만들어서 배포해�
 
 ---
 
-## 직접 설정 · 배포하기
+## 직접 설정 · 배포하기 (3줄 빠른 시작)
 
 ### 사전 준비물
 - **Node.js `>= 22.19.0`**
-- **Cloudflare 계정** (무료 요금제 가능) 및 본인 소유 도메인 1개 (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_ZONE_ID`, API 토큰)
+- **Cloudflare 계정** (무료 요금제 가능) 및 본인 소유 도메인 1개 (`CLOUDFLARE_ACCOUNT_ID`, API 토큰 — Zone ID는 도메인으로 자동 탐색 가능)
 - **메일 발송 서비스 1곳**: Resend(기본, 무료 구간 제공) · Brevo · AWS SES 중 선택 + 발신 도메인 SPF/DKIM/DMARC 설정 (`.ac.kr`/`.edu` 발신 사칭 불가)
-- **총대 본인 학교 이메일 (`ADMIN_EMAIL`)**: 추후 명부 영구 파기 시 6자리 승인번호를 받을 필수 계정
+- **개설자(총대) 본인 학교 이메일 (`ADMIN_EMAIL`)**: 개설 시 학생 본인 확인 및 추후 파기 승인번호 수신용
 
-### 1단계 · 의존성 설치 및 대학 찾기
+### 1) 설치 · 대화형 설정 · 자동 배포
+
+JSON을 직접 편집하거나 `chmod 0600`·`export`를 일일이 칠 필요 없이, 아래 **3줄**로 설정부터 배포·검증까지 끝납니다.
 
 ```sh
 npm ci
+npm run setup    # 대화형 마법사: 학교 선택 · 제출 현안 입력 · .secrets.local(0600) 자동 생성
+npm run launch   # DNS 점검 · 개설자 학교 메일 6자리 OTP 인증 · Cloudflare 구축 · 배포 · 라이브 검증 일괄 실행
+```
+
+> - **로고 변경(선택)**: 기본값은 학교 이니셜 방패 SVG입니다. 사용 허가를 받은 로고가 있다면 `custom/logo.{svg,png,webp}`(1파일, 512KB 이하, Git 자동 제외)를 두고 `npm run preset:apply`만 실행하세요.
+> - **초기 관리자 비밀번호**: `npm run launch` 완료 후 `.handover.local.json`(권한 `0600`)에 생성됩니다. 비밀번호 관리자에 옮긴 뒤 파일을 삭제하세요.
+> - **중단 시 이어서 실행**: DNS 전파 대기 등으로 중간에 멈춰도 `npm run launch`를 다시 실행하면 이미 완료된 학생 인증·리소스를 건너뛰고 이어서 진행합니다.
+
+### 2) 운영 · 접수 마감 · 법률문서 출력 · 인수인계 · 승인 파기
+
+- **서명 접수 마감 / 재개**:
+  ```sh
+  npm run close    # 신규 서명만 차단 (현황 조회·철회·/admin 유지)
+  npm run reopen   # 다시 열기
+  ```
+- **제출용 한글(`.hwpx`) · PDF 법률문서 출력**: 국내에서 `https://<customDomain>/admin`에 로그인해 `signatures.csv`를 내려받은 뒤, [`rhwp` v0.9.2+](https://github.com/edwardkim/rhwp/releases)를 설치하고 한 줄만 실행합니다(`site.config.json`의 총대·수령 기구·오늘 날짜 자동 적용, 결과는 `exports/`에 `0600` 저장).
+  ```sh
+  npm run doc:export -- --csv signatures.csv
+  ```
+- **총대 인수인계**: 새 총대 기기에서 `npm run handover:guide` → `npm run verify:organizer` → `npm run handover:rotate` 순서로 비밀번호·`ADMIN_EMAIL`·키를 교체하고 기존 개발자 권한을 제거합니다. ([HANDOFF.md](HANDOFF.md))
+- **보관 종료 후 승인 파기**: 제출·요건 확인 완료 후 총대의 명시적 승인을 거쳐 `/admin`에서 **본인 학교 이메일 6자리 승인번호 + 비밀번호 + 확인 문구**로 서명 데이터를 파기하고, 터미널에서 `npm run handover:purge-infra`(`APPROVE` + 확인 문구)로 암호화 키와 D1을 물리 삭제합니다.
+
+<details>
+<summary>단계별 개별 명령어 펼치기 (고급 사용자 · 트러블슈팅용)</summary>
+
+`.secrets.local`(권한 `0600`, [.env.example](.env.example) 참고)에 저장된 값은 아래 모든 명령에서 자동으로 불러옵니다.
+
+```sh
+# 1) 대학 검색 및 프리셋 적용
 npm run preset:search -- "<대학명>" --json
-```
-
-후보 목록에서 정확한 `presetId`와 허용 이메일 도메인을 확인합니다.
-
-### 2단계 · 설정 작성 및 프리셋 적용
-
-```sh
-cp site.config.example.json site.config.json
-```
-
-`site.config.json`에 아래 항목을 채웁니다.
-
-- `presetId`: 1단계에서 확인한 대학 ID
-- `agendaTitle`, `agendaSummary`, `agendaItems`: 학생총회 상정 안건
-- `organizerName`, `representative`, `privacyOfficer`, `thirdPartyRecipient`: 준비모임·총대·보호책임자·제출 수령 기구(예: `OO대학교 총학생회 중앙운영위원회`)
-- `customDomain`: 공개 주소 (예: `assembly.example.org`)
-- `emailProvider` (`resend` | `brevo` | `ses`) 및 `mailFrom` (운영자 도메인 발신 주소)
-
-> **로고 변경(선택)**: 기본값은 학교 이니셜 방패 SVG입니다. 사용 허가를 받은 로고가 있다면 Git에서 자동 제외되는 `custom/logo.svg`(또는 `.png`/`.webp`, 512KB 이하) 한 파일만 두고 아래 명령을 실행하세요.
-
-```sh
+cp site.config.example.json site.config.json   # 안건·총대·도메인 작성
 npm run preset:apply -- --id <presetId> --json
-```
 
-### 3단계 · 개설자 학생 본인 확인 및 Cloudflare 자동 세팅
-
-[.env.example](.env.example)을 참고해 필요한 키만 본인 기기의 `.secrets.local`(권한 `0600`, Git 자동 제외)에 넣거나, 명령 실행 시 비공개 터미널 프롬프트에 직접 입력합니다.
-
-```sh
-# 1) 환경·토큰 점검 및 메일 DNS(SPF/DKIM/DMARC/MX) 확인
+# 2) 환경·DNS 점검 및 개설자 학교 학생 본인 확인
 npm run doctor -- --json
 npm run verify:mail-dns -- --json
-
-# 2) 개설자 학교 학생 본인 확인 (본인 학교 이메일로 6자리 OTP 발송·터미널 검증, 미인증 시 배포 차단)
 npm run verify:organizer -- --json
 
-# 3) D1(apac)·Turnstile·KR 전용 WAF·Edge Rate Limit·도메인 자동 생성
+# 3) Cloudflare 프로비저닝 및 시크릿 주입
 npm run cf:provision -- --json
-
-# 4) 메일 API 키, 인증 완료된 ADMIN_EMAIL(필수), ALERT_WEBHOOK_URL(선택), 암호화 키 주입
 npm run cf:secrets -- --json
-```
 
-> `cf:secrets`가 생성한 초기 관리자 비밀번호는 `.handover.local.json`(권한 `0600`)에 저장됩니다. 확인 후 안전한 비밀번호 관리자에 옮기고 파일을 삭제하세요.
-
-### 4단계 · 로컬 전수 검증 및 배포
-
-```sh
-npm run skill:lint
-npm run check:presets
-npm run check:compliance
-npm run typecheck
-npm run test
-npm run build
-
-# 검증 트리 해시 잠금 후 배포
+# 4) 로컬 검증 · 해시 잠금 · 배포 · 라이브 확인
 npm run deploy -- --record-verified --json
 npm run deploy -- --json
-
-# 라이브 검증 (한국에서 실행 시 200·CSP·SEO·API 전수 확인, 해외 실행 시 403 차단 확인)
 npm run verify:live -- --url https://<customDomain> --json
 ```
 
-### 5단계 · 접수 마감 · 명부 제출(HWPX/PDF) · 인수인계 · 승인 파기
-
-1. **총대 인수인계**: 총대 기기에서 `npm run handover:guide`를 확인하고 `npm run handover:rotate`로 관리자 비밀번호·`ADMIN_EMAIL`·세션/OTP 키·메일 키를 교체한 뒤 기존 개발자 권한을 제거합니다. ([HANDOFF.md](HANDOFF.md))
-2. **서명 접수 마감**: Cloudflare 대시보드(`Workers & Pages → Settings → Variables and Secrets`) 또는 `wrangler.jsonc`에서 `SIGNATURES_CLOSED`를 `"1"`로 변경합니다(집계 조회·철회·관리자 화면은 유지).
-3. **명부 내보내기 및 법률문서 변환**:
-   - 국내에서 `https://<customDomain>/admin`에 로그인해 `signatures.csv`를 다운로드합니다.
-   - [`rhwp` v0.9.2+](https://github.com/edwardkim/rhwp/releases)를 설치한 뒤 아래 명령으로 제출용 한글(`.hwpx`)과 인쇄용 `.pdf`를 한 번에 생성합니다(출력 파일은 `exports/` 아래 `0600` 권한으로 저장되며 Git에서 자동 제외됩니다).
-
-```sh
-npm run doc:export -- \
-  --csv /path/to/signatures.csv \
-  --out-dir exports \
-  --basename assembly-petition \
-  --representative "<총대 성명>" \
-  --contact "<연락처>" \
-  --recipient "<총학생회/중앙운영위원회>" \
-  --date YYYY-MM-DD \
-  --json
-```
-
-4. **보관 종료 후 승인 파기**: 제출·요건 확인 완료 후 총대의 명시적 승인을 거쳐 `/admin`에서 **본인 학교 이메일 6자리 승인번호 + 비밀번호 + 확인 문구**로 서명 데이터를 파기하고, 터미널에서 `npm run handover:purge-infra`(`APPROVE` + 확인 문구)로 암호화 키와 D1을 물리 삭제합니다.
+</details>
 
 ---
 

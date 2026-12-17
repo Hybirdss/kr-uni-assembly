@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs"
+import { pathToFileURL } from "node:url"
 import * as v from "valibot"
 import { UniversityCatalogSchema, type UniversityPreset } from "../src/shared/schema"
 
@@ -34,16 +35,26 @@ function score(preset: UniversityPreset, query: string) {
   }))
 }
 
-const args = process.argv.slice(2)
-const query = fold(args.filter(arg => arg !== "--json").join(" ")).replace(/^@/, "")
-if (!query) throw new Error("Usage: npm run preset:search -- <query> [--json]")
-const catalog = v.parse(UniversityCatalogSchema, JSON.parse(readFileSync("data/universities.kr.json", "utf8")))
-const matches = catalog.universities.map(preset => ({ preset, score: score(preset, query) }))
-  .filter(match => match.score > 0)
-  .sort((a, b) => b.score - a.score)
-  .slice(0, 5)
-  .map(({ preset: { presetId, nameKo, shortKo, nameEn, homepageDomain, verifiedLevel, emailDomains }, score }) =>
-    ({ presetId, nameKo, shortKo, nameEn, homepageDomain, verifiedLevel, emailDomains, score }))
+export function searchPresets(rawQuery: string, limit = 5) {
+  const query = fold(rawQuery).replace(/^@/, "")
+  if (!query) return []
+  const catalog = v.parse(UniversityCatalogSchema, JSON.parse(readFileSync("data/universities.kr.json", "utf8")))
+  return catalog.universities.map(preset => ({ preset, score: score(preset, query) }))
+    .filter(match => match.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ preset, score: s }) => ({
+      presetId: preset.presetId, nameKo: preset.nameKo, shortKo: preset.shortKo, nameEn: preset.nameEn,
+      homepageDomain: preset.homepageDomain, verifiedLevel: preset.verifiedLevel, emailDomains: preset.emailDomains,
+      score: s,
+    }))
+}
 
-if (args.includes("--json")) console.log(JSON.stringify(matches))
-else console.table(matches.map(match => ({ ...match, emailDomains: match.emailDomains.join(", ") })))
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const args = process.argv.slice(2)
+  const raw = args.filter(arg => arg !== "--json").join(" ")
+  if (!fold(raw).replace(/^@/, "")) throw new Error("Usage: npm run preset:search -- <query> [--json]")
+  const matches = searchPresets(raw)
+  if (args.includes("--json")) console.log(JSON.stringify(matches))
+  else console.table(matches.map(match => ({ ...match, emailDomains: match.emailDomains.join(", ") })))
+}

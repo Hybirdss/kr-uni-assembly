@@ -39,17 +39,17 @@ cli(import.meta.url, ["--dry-run"], async args => {
     const hosts = [...new Set([domain, apex])]
     const txt = await Promise.all(hosts.map(h => dns(h, "TXT")))
     const spf = txt.map(records => records.filter(r => /^v=spf1\b/i.test(r)))
-    check(spf.every(records => records.length <= 1), "Duplicate SPF")
+    check(spf.every(records => records.length <= 1), "SPF TXT 레코드가 중복되어 있습니다. 발신 도메인에 v=spf1 레코드 1개만 남기세요.")
     const record = spf[0]?.[0]
     const terms = record?.toLowerCase().split(/\s+/) ?? []
     const terminal = terms.pop()
-    check(terminal && ["-all", "~all"].includes(terminal) && !terms.some(t => /^[+?~-]?all$/.test(t)), "Check SPF policy")
-    check(terms.some(t => include.some(host => t === "include:" + host || t === "+include:" + host)), "Check SPF provider include")
+    check(terminal && ["-all", "~all"].includes(terminal) && !terms.some(t => /^[+?~-]?all$/.test(t)), "SPF 레코드 누락 또는 형식 오류: " + domain + " TXT에 v=spf1 include:" + include[0] + " ~all 을 설정하세요.")
+    check(terms.some(t => include.some(host => t === "include:" + host || t === "+include:" + host)), "SPF에 메일 서비스(" + include.join(" 또는 ") + ") include가 없습니다.")
     const keys = await Promise.all(selectors.map(s => dns(s + "._domainkey." + domain, "TXT")))
-    check(keys.some(records => records.some(rsa)), "Check RSA DKIM and DKIM_SELECTORS")
-    check((await dns("_dmarc." + apex, "TXT")).filter(t => /^v=DMARC1;/i.test(t)).length === 1, "Check DMARC")
+    check(keys.some(records => records.some(rsa)), "DKIM 공개키를 찾지 못했습니다. 메일 서비스 대시보드에서 안내한 DKIM DNS 레코드를 추가하세요(필요 시 DKIM_SELECTORS 지정).")
+    check((await dns("_dmarc." + apex, "TXT")).filter(t => /^v=DMARC1;/i.test(t)).length === 1, "DMARC 레코드가 없습니다: _dmarc." + apex + " TXT에 v=DMARC1; p=quarantine; 를 추가하세요.")
     const mx = await Promise.all(hosts.map(h => dns(h, "MX")))
-    check(mx.flat().some(t => /^\d+\s+[^.\s]/.test(t)), "Check MX")
+    check(mx.flat().some(t => /^\d+\s+[^.\s]/.test(t)), "MX 레코드가 없습니다. 발신 도메인(" + domain + ")에 메일 서비스 MX 레코드를 추가하세요.")
   }
-  return report(dry ? "MAIL_CONFIG" : "MAIL_DNS", dry ? "npm run verify:mail-dns" : "npm run cf:provision", { domain, apex })
+  return report(dry ? "MAIL_CONFIG" : "MAIL_DNS", dry ? "npm run verify:mail-dns" : "npm run verify:organizer", { domain, apex })
 })
