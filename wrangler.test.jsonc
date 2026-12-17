@@ -1,0 +1,26 @@
+{
+  "name": "kr-uni-assembly-test",
+  "main": "src/server/index.ts",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "assembly-test", "database_id": "00000000-0000-4000-8000-000000000001", "migrations_dir": "migrations" }
+  ],
+  "vars": {
+    "ENVIRONMENT": "test",
+    "APP_ORIGIN": "https://assembly.test",
+    "EMAIL_PROVIDER": "resend",
+    "MAIL_FROM": "assembly@assembly.test",
+    "AWS_SES_REGION": "ap-northeast-2",
+    "DAILY_EMAIL_CAP": "3000",
+    "PBKDF2_ITERATIONS": "100000",
+    "SIGNATURES_CLOSED": "0",
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+    "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA",
+    "HMAC_PEPPER": "test-only-email-pepper-0000000000",
+    "PII_ENC_KEY": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "OTP_PEPPER": "test-only-otp-pepper-000000000000",
+    "SESSION_PEPPER": "test-only-session-pepper-00000000",
+    "ADMIN_PASSWORD_HASH": "test-only",
+    "RESEND_API_KEY": "test-only"
+  }
+}

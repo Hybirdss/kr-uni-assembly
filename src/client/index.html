@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>%UNI_TITLE%</title>
+  <meta name="description" content="%UNI_DESC%">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="%UNI_OG_URL%">
+  <meta name="theme-color" content="%UNI_THEME_COLOR%">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="%UNI_NAME_KO% 학생총회 소집 요구 서명">
+  <meta property="og:title" content="%UNI_TITLE%">
+  <meta property="og:description" content="%UNI_DESC%">
+  <meta property="og:url" content="%UNI_OG_URL%">
+  <meta property="og:image" content="%UNI_OG_IMAGE%">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="%UNI_TITLE%">
+  <meta name="twitter:description" content="%UNI_DESC%">
+  <meta name="twitter:image" content="%UNI_OG_IMAGE%">
+  <link rel="stylesheet" href="./styles/layout.css">
+  <script type="module" src="./main.ts"></script>
+  <script defer src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
+</head>
+<body>
+  <aside id="inapp-banner" hidden>
+    <span>메일 확인 후 돌아오기 쉽도록 기본 브라우저에서 열어 주세요.</span>
+    <button id="external">외부에서 열기</button><button id="copy">링크 복사</button>
+    <button id="dismiss" aria-label="안내 닫기">×</button>
+  </aside>
+  <header>
+    <nav class="wrap" aria-label="주요 메뉴">
+      <a class="brand" href="#about"><img src="%UNI_LOGO_PATH%" alt="" height="30">%UNI_NAME_KO% 학생총회 소집 요구 서명</a>
+      <a href="#about">안건</a><a href="#sign">서명하기</a><a href="#faq">FAQ</a>
+      <button data-open="withdraw-modal">서명 철회</button><button data-open="privacy-modal">개인정보</button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="overview">
+      <section id="about" aria-labelledby="agenda">
+        <div class="identity">
+          <span class="medallion"><img src="%UNI_LOGO_PATH%" alt="%UNI_NAME_KO% 로고"></span>
+          <div class="badge"><span class="pc">진행 중 · 학생총회 연서명</span><span class="mobile">비공식 학생 자발 연서명</span></div>
+          <h1 id="agenda"></h1>
+        </div>
+        <p id="summary">%UNI_DESC%</p>
+        <div class="agenda-box" hidden>
+          <h2><span class="ic ic-doc" aria-hidden="true"></span>상정 안건</h2>
+          <ol id="agenda-list" class="agenda-list"></ol>
+        </div>
+      </section>
+      <section class="card" id="stats" aria-label="실시간 서명 현황">
+        <div class="row">
+          <h2>전체 <span class="pc">서명</span><span class="mobile">참여</span> <strong><span id="total">–</span>명</strong></h2>
+          <span class="live mobile"></span>
+          <span class="stamp"><span class="ic ic-clock" aria-hidden="true"></span><span role="status" id="updated">집계 확인 중…</span></span>
+          <button id="refresh" aria-label="서명 현황 새로고침"><span class="ic ic-refresh" aria-hidden="true"></span></button>
+        </div>
+        <dl>
+          <div><dt><span class="ic ic-users" aria-hidden="true"></span>재학생</dt><dd><span id="enrolled">–</span>명</dd></div>
+          <div><dt><span class="ic ic-grad" aria-hidden="true"></span>졸업생</dt><dd><span id="alumni">–</span>명</dd></div>
+        </dl>
+      </section>
+    </div>
+    <section class="card" id="sign" aria-label="서명하기">
+      <h2 class="pc"><span class="ic ic-pen" aria-hidden="true"></span>서명하기</h2>
+      <ol class="steps" aria-label="서명 단계">
+        <li aria-current="step"><b>1</b>이메일 인증</li>
+        <li><b>2</b>서명 제출</li>
+      </ol>
+      <form class="request" method="post">
+        <div class="row"><label for="local">학교 이메일</label><small>+ 별칭 사용 불가</small></div>
+        <div class="email"><input id="local" type="text" inputmode="email" placeholder="통합ID 입력" maxlength="64" autocapitalize="none" autocomplete="off" required></div>
+        <div class="captcha"></div>
+        <button class="primary" disabled><span class="ic ic-mail pc" aria-hidden="true"></span>인증번호 발송<span class="mobile arrow" aria-hidden="true">→</span></button>
+        <p class="tip"><span class="ic ic-info" aria-hidden="true"></span><span><span class="pc">메일이 보이지 않으면 Outlook·웹메일 </span>정크메일함(스팸함)을 확인하세요 · 유효 5분</span></p>
+        <button class="secure" type="button" data-open="privacy-modal" data-jump="collect"><span class="ic ic-lock" aria-hidden="true"></span>개인정보는 서버에서 안전하게 암호화되어 관리됩니다</button>
+      </form>
+      <form class="confirm" method="post" autocomplete="off" hidden>
+        <div class="recipient">
+          <span class="address"></span>
+          <button type="button" class="resend">재발송</button>
+          <button type="button" class="back">이메일 변경</button>
+        </div>
+        <div class="row"><label for="otp">인증번호</label><span class="timer"></span></div>
+        <input id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+        <fieldset><legend>학적 구분</legend>
+          <div class="segments">
+            <label><input type="radio" name="status" value="enrolled" required>재학생</label>
+            <label><input type="radio" name="status" value="alumni" required>졸업생</label>
+          </div>
+        </fieldset>
+        <div class="person-fields">
+          <label for="person">이름<input id="person" name="name" maxlength="80" required></label>
+          <label for="student">학번<input id="student" type="text" name="studentId" maxlength="32" aria-describedby="hint" required><small id="hint"></small></label>
+        </div>
+        <label for="department">학과(부)</label><input id="department" name="department" maxlength="120" required>
+        <div class="consent">
+          <label><input type="checkbox" name="consentCollect" required><span>[필수] 개인정보 수집·이용 동의</span></label>
+          <p>학교 이메일, 이름, 학번, 학과(부), 학적 구분, 동의·서명 시각을 <strong>본인 확인, 중복 방지 및 소집 요구 명부 작성</strong>에 사용합니다. <strong data-retention></strong></p>
+          거부할 수 있으며 거부 시 서명할 수 없습니다.
+          <button type="button" data-open="privacy-modal" data-jump="collect">내용 보기</button>
+        </div>
+        <div class="consent">
+          <label><input type="checkbox" name="consentThirdParty" required><span>[필수] 개인정보 제3자 제공 동의</span></label>
+          <p><strong data-recipient></strong>에 <strong>학생총회 소집 요건 확인</strong>을 위해 이름, 학번, 학과(부), 학적 구분, 이메일 도메인, 서명 시각을 제공합니다. <strong data-recipient-term></strong></p>
+          거부할 수 있으며 거부 시 서명할 수 없습니다.
+          <button type="button" data-open="privacy-modal" data-jump="third">내용 보기</button>
+        </div>
+        <button class="primary">서명 제출하기</button>
+      </form>
+      <p role="status" tabindex="-1" class="feedback"></p>
+    </section>
+    <section id="principles" aria-label="운영 원칙">
+      <div><span class="ic ic-shield" aria-hidden="true"></span>학교 메일 단독 인증</div>
+      <div><span class="ic ic-lock" aria-hidden="true"></span>서버 암호화 안전 관리</div>
+      <div><span class="ic ic-users" aria-hidden="true"></span>총대 투명 이관</div>
+    </section>
+    <section class="card" id="faq">
+      <h2>자주 묻는 질문</h2>
+      <details name="faq"><summary>모인 서명은 어떻게 제출되나요?</summary><p>대표 소집 요구인(총대)이 서명 명부와 학생총회 소집 요구서를 <span id="submission-recipient"></span>에 제출합니다. 제출받은 기구가 소집 요건을 확인합니다.</p></details>
+      <details name="faq"><summary>졸업생도 서명할 수 있나요?</summary><p>학교 이메일로 인증할 수 있다면 졸업생으로 참여할 수 있습니다. 재학생과 졸업생은 따로 집계합니다.</p></details>
+      <details name="faq"><summary>인증번호가 오지 않아요.</summary><p>이메일 주소와 스팸함을 확인해 주세요. 재전송 후에는 가장 최근 메일의 번호를 입력하세요.</p></details>
+      <details name="faq"><summary>서명을 철회하려면 어떻게 하나요?</summary><p>서명에 사용한 이메일로 다시 인증하면 운영 명부에서 삭제됩니다.</p><button data-open="withdraw-modal">서명 철회</button></details>
+    </section>
+  </main>
+  <footer class="wrap">
+    <button data-open="withdraw-modal">서명 철회</button><button data-open="privacy-modal">개인정보 처리방침</button>
+    <a id="source" href="https://opensource.org/license/mit">오픈소스 (MIT)</a>
+    <button data-open="handoff-modal">총대 인수·운영 안내</button>
+    <p id="organizer"></p>
+  </footer>
+  <dialog id="withdraw-modal" aria-labelledby="withdraw-title">
+    <div class="row"><h2 id="withdraw-title">서명 철회</h2><button class="close" aria-label="닫기">×</button></div>
+    <p class="danger">철회하면 운영 명부에서 서명 정보가 영구 삭제되며 되돌릴 수 없습니다.</p>
+    <form class="request" method="post">
+      <label for="withdraw-local">서명에 사용한 학교 이메일</label>
+      <div class="email"><input id="withdraw-local" type="text" inputmode="email" maxlength="64" placeholder="이메일 아이디" autocomplete="off" autocapitalize="none" required></div>
+      <div class="captcha"></div>
+      <button class="primary" disabled>철회 인증번호 받기</button>
+    </form>
+    <form class="confirm" method="post" autocomplete="off" hidden>
+      <div class="row"><span class="address"></span><button type="button" class="back">주소 변경</button></div>
+      <label for="withdraw-otp">인증번호</label>
+      <input id="withdraw-otp" name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <div class="row"><span class="timer"></span><button type="button" class="resend">재전송</button></div>
+      <button class="primary destructive">영구 삭제하고 철회하기</button>
+    </form>
+    <p role="status" tabindex="-1" class="feedback"></p>
+  </dialog>
+  <dialog id="privacy-modal" aria-labelledby="privacy-title">
+    <div class="row"><h2 id="privacy-title">개인정보 처리방침</h2><button class="close" aria-label="닫기">×</button></div>
+    <article id="policy"></article>
+  </dialog>
+  <dialog id="handoff-modal" aria-labelledby="handoff-title">
+    <div class="row"><h2 id="handoff-title">총대 인수·운영 안내</h2><button class="close" aria-label="닫기">×</button></div>
+    <p id="contact"></p>
+    <h3>운영 이관</h3><p>총대 계정으로 도메인, 메일, 저장소와 서비스 접근을 확인합니다. 관리자 비밀번호와 인증 키를 교체하고 이전 운영자의 접근 권한을 회수합니다.</p>
+    <h3>접수 종료와 파기</h3><p>접수를 마감하고 명부를 암호화해 지정 수령자에게 제출합니다. 제출 확인 후 운영 명부와 사본을 파기하고 키와 데이터베이스를 삭제합니다.</p>
+    <a id="guide" hidden>인수인계 문서 열기</a>
+  </dialog>
+</body>
+</html>

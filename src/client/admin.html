@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>%UNI_NAME_KO% 서명 관리</title>
+  <link rel="stylesheet" href="./styles/admin.css">
+  <script type="module" src="./admin.ts"></script>
+  <script defer src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
+</head>
+<body class="admin">
+  <main>
+    <a href="/"><img src="%UNI_LOGO_PATH%" alt="" width="36" height="36">%UNI_NAME_KO% 학생총회 개최 요구 서명</a>
+    <div class="row"><h1>서명 관리</h1><button id="logout" hidden>로그아웃</button></div>
+    <p class="feedback" id="notice" role="status" tabindex="-1">로그인 확인 중…</p>
+    <form id="login" class="card" method="post" hidden>
+      <label for="password">관리자 비밀번호</label>
+      <input type="password" id="password" minlength="8" maxlength="128" autocomplete="current-password" required>
+      <div class="captcha"></div>
+      <button class="primary" disabled>로그인</button>
+    </form>
+    <section id="dashboard" hidden>
+      <div class="card">
+        <div class="row"><h2>서명 현황</h2><button id="reload">새로고침</button></div>
+        <p id="counts"></p><p id="emails"></p>
+      </div>
+      <form id="export" class="card" method="post">
+        <h2>명부 내보내기</h2>
+        <p>접수 마감 후 명부를 암호화된 저장소에 보관하고 지정 수령자에게만 전달하세요.</p>
+        <label for="reason">내보내기 사유</label>
+        <input id="reason" minlength="5" maxlength="200" required placeholder="개인정보 없이 5자 이상">
+        <button class="primary">CSV 내보내기</button>
+      </form>
+      <div class="card">
+        <div class="row"><h2>실시간 보안 관제 (최근 24시간)</h2><span id="webhook-status" class="pill"></span></div>
+        <p id="sec-summary"></p>
+        <div id="sec-chips" class="chips"></div>
+        <ul id="sec-events"></ul>
+      </div>
+      <div class="card"><h2>최근 작업 기록</h2><ul id="logs"></ul></div>
+      <details class="card">
+        <summary class="danger">서명 일괄 파기</summary>
+        <form id="purge" method="post" autocomplete="off">
+          <p class="danger">모든 서명과 인증 내역, 세션이 삭제됩니다. 운영 이관 중에는 실행하지 마세요. 제출과 보관 의무가 끝난 뒤 본인 학교 이메일 승인을 거쳐 진행하세요.</p>
+          <p id="purge-email-info"></p>
+          <button type="button" id="request-purge-otp" class="secondary">본인 학교 이메일로 파기 승인번호 받기</button>
+          <p id="purge-otp-status" role="status"></p>
+          <label for="purge-otp">학교 이메일 파기 승인번호 (6자리)</label>
+          <input id="purge-otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required disabled>
+          <label for="purpose">파기 사유</label><input id="purpose" minlength="5" maxlength="200" required>
+          <label for="again">관리자 비밀번호 재입력</label><input id="again" type="password" minlength="8" maxlength="128" required>
+          <label for="phrase">확인 문구로 PURGE-ALL-SIGNATURES 입력</label>
+          <input id="phrase" pattern="PURGE-ALL-SIGNATURES" required>
+          <label class="approve"><input id="approve" type="checkbox" required><span>[필수] 명부 제출과 보관 종료를 확인했으며, 운영 대표자(총대)의 최종 파기 승인을 받아 전체 서명을 영구 파기합니다.</span></label>
+          <button id="purge-submit" class="primary destructive" disabled>모든 서명 영구 파기</button>
+        </form>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

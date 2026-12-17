@@ -1,0 +1,126 @@
+@import "../../generated/theme.css";
+
+:root {
+  --brand-hero-start: var(--hero-start);
+  --brand-hero-end: var(--hero-end);
+  --brand-primary: var(--primary);
+  --brand-on-primary: var(--on-primary);
+  --brand-ink: var(--ink);
+  --brand-tint: var(--surface-tint);
+  --brand-focus: var(--focus-ring);
+  --brand-accent: var(--accent);
+  --line: #dfe5ed;
+  --muted: #536278;
+  --danger: #ae2436;
+  --gutter: clamp(12px, 4vw, 32px);
+  --left: max(var(--gutter), env(safe-area-inset-left));
+  --right: max(var(--gutter), env(safe-area-inset-right));
+  font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #172337;
+  background: #f5f7fa;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  scroll-padding-top: 90px;
+  -webkit-text-size-adjust: 100%;
+}
+*, *::before, *::after { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, h3, p, dl, dd, ol, fieldset { margin: 0 }
+body { overflow-x: clip; min-height: 100svh }
+h1, h2, h3 { line-height: 1.36; letter-spacing: -.045em; text-wrap: balance }
+h2 { font-size: 1.3rem }
+h3 { margin-block: 24px 8px; font-size: 1.06rem }
+img { object-fit: contain }
+button, input, select, a, summary {
+  font: inherit;
+  min-height: 48px;
+  min-width: 0;
+  color: inherit;
+}
+button, a, summary { cursor: pointer; font-weight: 650 }
+button, a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-decoration: none;
+  color: var(--brand-ink);
+  font-size: .875rem;
+}
+button:disabled { cursor: default; opacity: .66 }
+button:not(:disabled):hover, a:hover { text-decoration: underline; text-underline-offset: 4px }
+:focus-visible { outline: 3px solid var(--brand-focus); outline-offset: 3px }
+.card {
+  min-width: 0;
+  background: white;
+  padding: clamp(16px, 5vw, 28px);
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 16px #142d5108;
+}
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.row button { flex-shrink: 0 }
+form { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 8px; font-size: .925rem }
+form p, small, .address, .timer { color: var(--muted) }
+small, .timer { font-size: .8125rem }
+label, legend { font-weight: 700 }
+form > label, fieldset { margin-top: 12px }
+fieldset, legend { min-width: 0; padding: 0; border: 0 }
+input, select, textarea, .domain {
+  font: inherit;
+  font-size: max(1rem, 16px);
+  border: 1px solid #9baabd;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: white;
+  color: inherit;
+  width: 100%;
+  min-height: 48px;
+}
+input::placeholder, textarea::placeholder { color: #657387 }
+.primary {
+  min-height: 54px;
+  border-radius: 12px;
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+  font-size: 1.025rem;
+  font-weight: 750;
+  margin-top: 12px;
+  width: 100%;
+}
+.primary:not(:disabled):hover { text-decoration: none; filter: brightness(.94) }
+.danger, .feedback { color: var(--danger) }
+.destructive { background: var(--danger); color: white }
+.feedback:not(:empty) { margin-top: 16px; font-weight: 650 }
+.feedback.success { color: var(--brand-ink) }
+.captcha { margin-top: 12px; font-size: .85rem; color: var(--muted) }
+.captcha iframe { max-width: 100% }
+.ic {
+  display: inline-block;
+  flex: none;
+  width: 1.25em;
+  aspect-ratio: 1;
+  background-color: currentColor;
+  -webkit-mask-image: var(--icon);
+  mask-image: var(--icon);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+.ic-pen { --icon: url("/assets/icons/pen.svg") }
+.ic-mail { --icon: url("/assets/icons/mail.svg") }
+.ic-shield { --icon: url("/assets/icons/shield.svg") }
+.ic-users { --icon: url("/assets/icons/users.svg") }
+.ic-grad { --icon: url("/assets/icons/grad.svg") }
+.ic-refresh { --icon: url("/assets/icons/refresh.svg") }
+.ic-info { --icon: url("/assets/icons/info.svg") }
+.ic-lock { --icon: url("/assets/icons/lock.svg") }
+.ic-clock { --icon: url("/assets/icons/clock.svg") }
+.ic-doc { --icon: url("/assets/icons/doc.svg") }

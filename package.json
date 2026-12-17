@@ -1,0 +1,46 @@
+{
+  "name": "kr-uni-assembly",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "npm run preset:apply && vite build && wrangler dev",
+    "build": "npm run preset:apply && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "preset:search": "tsx scripts/preset-search.ts",
+    "preset:apply": "tsx scripts/preset-apply.ts",
+    "check:presets": "tsx scripts/audit-presets.ts",
+    "check:compliance": "tsx scripts/compliance-lint.ts",
+    "doctor": "tsx scripts/doctor.ts",
+    "verify:mail-dns": "tsx scripts/verify-mail-dns.ts",
+    "cf:provision": "tsx scripts/cf-provision.ts",
+    "cf:secrets": "tsx scripts/cf-secrets.ts",
+    "deploy": "tsx scripts/deploy.ts",
+    "verify:live": "tsx scripts/verify-live.ts",
+    "handover:rotate": "tsx scripts/handover.ts rotate",
+    "handover:purge-infra": "tsx scripts/handover.ts purge-infra",
+    "handover:guide": "tsx scripts/handover.ts guide",
+    "doc:export": "tsx scripts/export-legal-doc.ts",
+    "skill:sync": "tsx scripts/skill-sync.ts sync",
+    "skill:lint": "tsx scripts/skill-sync.ts lint"
+  },
+  "dependencies": {
+    "aws4fetch": "^1.0.20",
+    "hono": "^4.11.0",
+    "valibot": "^1.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.4.0",
+    "@cloudflare/workers-types": "^4.20260101.0",
+    "@types/node": "^22.12.0",
+    "saxes": "^6.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.2.0",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.14.0"
+  }
+}

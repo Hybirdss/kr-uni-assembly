@@ -1,0 +1,23 @@
+{
+  "presetId": "korea",
+  "agendaTitle": "학생총회 소집 요구",
+  "agendaSummary": "아래 안건 의결을 위해 학생총회 소집을 요구합니다.",
+  "agendaItems": [
+    "제1호 안건명을 입력하세요",
+    "제2호 안건명을 입력하세요"
+  ],
+  "organizerName": "학생총회 소집 요구 준비모임",
+  "representative": "대표자 성명",
+  "privacyOfficer": "개인정보 보호책임자 성명",
+  "thirdPartyRecipient": "해당 대학 총학생회",
+  "emailProvider": "resend",
+  "awsRegion": "ap-northeast-2",
+  "mailFrom": "assembly@example.org",
+  "customDomain": "assembly.example.org",
+  "d1Plan": "free",
+  "retentionMaxDays": 180,
+  "extraEmailDomains": [],
+  "disabledEmailDomains": [],
+  "handoffContact": "",
+  "repoUrl": ""
+}
