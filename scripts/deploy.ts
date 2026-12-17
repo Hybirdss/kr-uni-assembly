@@ -1,5 +1,5 @@
 import { account } from "./lib/cf-api"
-import { check, cli, computeVerifiedTreeHash, Failure, migrate, report, run, state, target, testKey, update } from "./lib/state"
+import { check, cli, computeVerifiedTreeHash, Failure, migrate, report, run, state, target, testKey, update, verifyOrganizerReceipt } from "./lib/state"
 
 export function verifyTree(expected: string | null | undefined) {
   try {
@@ -9,7 +9,10 @@ export function verifyTree(expected: string | null | undefined) {
 }
 
 export function validateProduction() {
-  const { w, db } = target()
+  const { site, w, db } = target()
+  verifyOrganizerReceipt(site.presetId)
+  check(site.agendaItems.length > 0 && !/제1호 안건명을 입력하세요|대표자 성명|개인정보 보호책임자 성명|해당 대학 총학생회/.test(JSON.stringify(site)),
+    "Replace placeholder agenda and organizer info in site.config.json before production deploy")
   const key = w.vars.TURNSTILE_SITE_KEY
   check(w.workers_dev === false && w.preview_urls === false && w.assets.run_worker_first === true &&
     key && /^[\w-]+$/.test(key) && !testKey.test(key), "Unsafe production Wrangler configuration")

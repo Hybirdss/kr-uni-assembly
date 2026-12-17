@@ -16,7 +16,7 @@
 | 검토한 서버 라우트 | 전체 (`/api/*`, 공개·관리자) |
 | 미들웨어 경계 | 전체 (geoblock, origin guard, security headers, admin auth, pre-gate) |
 | 검증 게이트 | 전부 통과 (`skill:lint`, `check:presets`, `check:compliance`, `typecheck`, `build`) |
-| 테스트 | 62/62 통과 |
+| 테스트 | 63/63 통과 |
 
 ---
 
@@ -74,4 +74,4 @@
 | `npm run check:compliance` | `COMPLIANT` |
 | `npm run typecheck` | 통과 |
 | `npm run build` | 통과 |
-| `npm run test` | **62/62 통과** (adversarial T01–T13 + preset 검증) |
+| `npm run test` | **63/63 통과** (adversarial T01–T14 + preset 검증) |

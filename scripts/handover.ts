@@ -5,7 +5,7 @@ import { check, cli, report, target, update } from "./lib/state"
 
 const guide = [
   "총대 본인 계정으로 Cloudflare·도메인·메일·저장소 권한과 복구 수단을 확인하고 2단계 인증을 켜세요.",
-  "기존 운영자의 권한과 세션을 해제하고 새 메일 키를 0600 .secrets.local 또는 비공개 입력으로 준비하세요.",
+  "기존 운영자의 권한과 세션을 해제하고 새 메일 키와 새 총대 학교 이메일(ADMIN_EMAIL)을 0600 .secrets.local 또는 비공개 입력으로 준비한 뒤 npm run verify:organizer 로 학생 본인 확인을 마치세요.",
   "접수를 중단하고 운영 중이면 npm run handover:rotate -- --live 를 실행하세요. 서명이 없는 출시 전만 --pre-launch 를 사용하세요.",
   "총대만 .handover.local.json을 열어 /admin 로그인·건수·발송을 국내에서 확인하고 비밀번호를 안전하게 옮긴 뒤 파일을 삭제하세요.",
   "기존 키와 사본을 폐기하고 담당자·일시를 기록하세요. 이관 시 인프라를 파기하지 마세요.",

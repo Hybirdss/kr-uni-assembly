@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto"
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto"
 import { existsSync, lstatSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
 import { spawnSync } from "node:child_process"
 import { pathToFileURL } from "node:url"
@@ -25,13 +25,29 @@ export function atomic(path: string, data: unknown) {
   }
 }
 
-type Phase = "INIT" | "PRESET_SELECTED" | "PRESET_APPLIED" | "CF_PROVISIONED" | "VERIFIED_LOCAL" | "DEPLOYED" | "VERIFIED_LIVE" | "VERIFIED_LIVE_GEO_ONLY" | "HANDOVER_READY" | "PURGED"
-interface State {
+type Phase = "INIT" | "PRESET_SELECTED" | "PRESET_APPLIED" | "ORGANIZER_VERIFIED" | "CF_PROVISIONED" | "VERIFIED_LOCAL" | "DEPLOYED" | "VERIFIED_LIVE" | "VERIFIED_LIVE_GEO_ONLY" | "HANDOVER_READY" | "PURGED"
+export interface State {
   phase: Phase
   verified_tree_sha256?: string | null
   presetId?: string
   customDomain?: string
   accountId?: string
+  organizer_verified_preset?: string
+  organizer_verified_domain?: string
+  organizer_verified_email_sha256?: string
+  organizer_verified_at?: string
+}
+export const organizerEmailHash = (presetId: string, canonicalEmail: string) =>
+  createHash("sha256").update("organizer:" + presetId + ":" + canonicalEmail).digest("hex")
+export function verifyOrganizerReceipt(presetId: string, canonicalEmail?: string, current = state()) {
+  const hash = current.organizer_verified_email_sha256
+  check(current.organizer_verified_preset === presetId && typeof hash === "string" && /^[a-f0-9]{64}$/.test(hash),
+    "Organizer student verification required. Run npm run verify:organizer")
+  if (canonicalEmail !== undefined) {
+    const expected = organizerEmailHash(presetId, canonicalEmail)
+    check(timingSafeEqual(Buffer.from(hash, "hex"), Buffer.from(expected, "hex")),
+      "ADMIN_EMAIL must match the school email verified by npm run verify:organizer")
+  }
 }
 const statePath = ".deploy-state.json"
 export function state(): State {

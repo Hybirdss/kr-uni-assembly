@@ -112,7 +112,7 @@ async function requestOtp(c: Ctx, purpose: "sign" | "withdraw") {
       INSERT INTO otp_challenges (id, purpose, email_hmac, otp_hmac, status, expires_at, created_at)
       VALUES (?, ?, ?, ?, 'PENDING', ?, ?)
     `).bind(id, purpose, hash, digest, now + 300000, now).run()
-    await sendOtpEmail(env, email, otp, id, purpose)
+    await sendOtpEmail(env, email, otp, id, purpose, preset.shortKo)
   } catch {
     await env.DB.batch([
       env.DB.prepare("UPDATE otp_challenges SET status = 'SEND_FAILED' WHERE id = ? AND status = 'PENDING'").bind(id),

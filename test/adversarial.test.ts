@@ -8,6 +8,7 @@ import { app } from "../src/server"
 import type { Env } from "../src/server/env"
 import { decryptPiiField, encryptPiiField, hashAdminPassword } from "../src/server/lib/crypto"
 import { sanitizeCsvCell } from "../src/server/lib/csv"
+import { sendOtpEmail } from "../src/server/lib/email"
 import { CONSENT_VERSION, UniversityPresetSchema } from "../src/shared/schema"
 import { resetDb } from "./setup"
 
@@ -553,4 +554,21 @@ it("T13 records zero-PII security monitoring telemetry and alerts critical webho
   bindings.ALERT_WEBHOOK_URL = "https://127.0.0.1/private"
   const privateCheck = await request("/api/admin/session", undefined, headers)
   expect((await privateCheck.json<{ webhookConfigured: boolean }>()).webhookConfigured).toBe(false)
+})
+
+it("T14 sends link-free organizer student verification OTP email", async () => {
+  await sendOtpEmail(
+    { MAIL_FROM: "noreply@assembly.example.org", EMAIL_PROVIDER: "resend", RESEND_API_KEY: "test-resend-key" },
+    email,
+    "482913",
+    "12345678-1234-4123-8123-123456789abc",
+    "organizer",
+    preset.shortKo,
+  )
+  expect(mail).toHaveLength(1)
+  const sent = await mail[0]!.json<{ subject: string; text: string; html: string; headers: Record<string, string> }>()
+  expect(sent.subject).toBe(`[${preset.shortKo}] 개설자(총대) 학생 본인 확인 인증번호`)
+  expect(sent.text).toContain("482913")
+  expect(sent.text + sent.html).not.toMatch(/https?:\/\/|mailto:/i)
+  expect(sent.headers["Auto-Submitted"]).toBe("auto-generated")
 })

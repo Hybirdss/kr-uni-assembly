@@ -1,5 +1,6 @@
 import { Hono, type Context } from "hono"
 import * as v from "valibot"
+import { preset } from "../../generated/preset"
 import { AdminExportSchema, AdminLoginSchema, AdminPurgeSchema } from "../../shared/schema"
 import { decryptPiiField, encryptPiiField, generateOtp6, generateTokenB64u, hmacSha256Hex, verifyAdminPassword } from "../lib/crypto"
 import { csvHeader, sanitizeCsvCell } from "../lib/csv"
@@ -172,7 +173,7 @@ adminRoutes.post("/api/admin/purge/request", auth, adminAuth, async c => {
       INSERT INTO otp_challenges (id, purpose, email_hmac, otp_hmac, status, expires_at, created_at)
       VALUES (?, 'purge', ?, ?, 'PENDING', ?, ?)
     `).bind(id, admin.hash, digest, now + 300000, now).run()
-    await sendOtpEmail(env, admin.email, otp, id, "purge")
+    await sendOtpEmail(env, admin.email, otp, id, "purge", preset.shortKo)
   } catch {
     await env.DB.batch([
       env.DB.prepare("UPDATE otp_challenges SET status = 'SEND_FAILED' WHERE id = ? AND status = 'PENDING'").bind(id),

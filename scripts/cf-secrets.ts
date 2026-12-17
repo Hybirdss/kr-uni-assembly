@@ -9,9 +9,9 @@ import { safeWebhookUrl } from "../src/server/lib/monitor"
 import { resolveAllowedEmailDomains, validateAndCanonicalizeEmail } from "../src/shared/identity"
 import { UniversityCatalogSchema } from "../src/shared/schema"
 import { account, api } from "./lib/cf-api"
-import { check, checkIgnore, cli, read, report, target, testKey } from "./lib/state"
+import { check, checkIgnore, cli, read, report, target, testKey, verifyOrganizerReceipt } from "./lib/state"
 
-function localSecrets() {
+export function localSecrets() {
   const path = ".secrets.local"
   if (!lstatSync(path, { throwIfNoEntry: false })) return {}
   const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
@@ -22,7 +22,7 @@ function localSecrets() {
   } finally { closeSync(fd) }
 }
 
-async function prompt(key: string) {
+export async function prompt(key: string) {
   check(process.stdin.isTTY && process.stderr.isTTY, "Provide credentials in 0600 .secrets.local or use a TTY")
   const input = createInterface({ input: process.stdin, output: process.stderr, terminal: false })
   const stty = (mode: string) => spawnSync("stty", [mode], { stdio: ["inherit", "pipe", "pipe"], env: { ...process.env, CI: "true" } })
@@ -93,7 +93,13 @@ export async function inject(mode: Mode, turnstile?: string) {
     for (const key of needed) {
       const value = local[key] || process.env[key] || await prompt(key)
       check(value && !/[\r\n]/.test(value), "Invalid credential")
-      patch[key] = key === "ADMIN_EMAIL" ? validateAndCanonicalizeEmail(value, uni, allowed).email : value
+      if (key === "ADMIN_EMAIL") {
+        const verified = validateAndCanonicalizeEmail(value, uni, allowed)
+        verifyOrganizerReceipt(site.presetId, verified.canonical)
+        patch[key] = verified.email
+      } else {
+        patch[key] = value
+      }
     }
   }
   const webhook = local.ALERT_WEBHOOK_URL || process.env.ALERT_WEBHOOK_URL

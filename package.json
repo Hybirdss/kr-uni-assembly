@@ -16,6 +16,7 @@
     "check:compliance": "tsx scripts/compliance-lint.ts",
     "doctor": "tsx scripts/doctor.ts",
     "verify:mail-dns": "tsx scripts/verify-mail-dns.ts",
+    "verify:organizer": "tsx scripts/verify-organizer.ts",
     "cf:provision": "tsx scripts/cf-provision.ts",
     "cf:secrets": "tsx scripts/cf-secrets.ts",
     "deploy": "tsx scripts/deploy.ts",

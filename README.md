@@ -35,7 +35,7 @@ Cloudflare Workers + D1 + Turnstile 기반으로 운영 비용 부담을 최소�
 
 ## 개인정보 보호 및 보안 설계
 
-서명하는 학생과 명부를 책임지는 총대 모두 안심할 수 있도록 Zero-Gap 보안 기준으로 설계되었으며, 실제 `workerd` + Miniflare D1 환경에서 **62개 적대적 테스트**를 통과했습니다. 자세한 검증 내역은 [SECURITY-AUDIT.md](SECURITY-AUDIT.md)와 [SECURITY.md](SECURITY.md)에서 확인할 수 있습니다.
+서명하는 학생과 명부를 책임지는 총대 모두 안심할 수 있도록 Zero-Gap 보안 기준으로 설계되었으며, 실제 `workerd` + Miniflare D1 환경에서 **63개 적대적 테스트**를 통과했습니다. 자세한 검증 내역은 [SECURITY-AUDIT.md](SECURITY-AUDIT.md)와 [SECURITY.md](SECURITY.md)에서 확인할 수 있습니다.
 
 | 보호 영역 | 적용 방식 |
 | --- | --- |
@@ -43,6 +43,7 @@ Cloudflare Workers + D1 + Turnstile 기반으로 운영 비용 부담을 최소�
 | **중복 방지·최소 제공** | 이메일과 학번은 각각 도메인 분리된 **HMAC-SHA256** 키 해시로 중복을 검사합니다. 제출용 CSV에는 개인 이메일 앞부분을 제외하고 인증 도메인만 포함합니다. |
 | **해외 접속·봇 차단** | Cloudflare WAF와 Worker 양쪽에서 **대한민국(`KR`) 외 접속을 fail-closed(`403`) 차단**하고, Turnstile·6자리 단일 활성 OTP(5분/5회 잠금)·IP/서브넷/이메일 다층 레이트리밋을 적용합니다. |
 | **웹 취약점 방어** | 인라인 스크립트·스타일을 전면 금지하는 **Strict CSP**, Same-Origin/메서드/프로토타입 키 검사, CSV 수식 인젝션 방어, `node:` 런타임 의존성 0건(순수 WebCrypto PBKDF2 100,000회)을 유지합니다. |
+| **개설자 학생 확인** | 사이트 개설자(총대)도 배포 전 `npm run verify:organizer`로 **본인 학교 이메일 6자리 OTP 인증**을 통과해야 시크릿 주입·배포가 열리며, 총대 이관 시 새 총대도 동일하게 인증합니다. |
 | **수동 승인 파기** | 서명 명부는 **절대 자동 파기되지 않습니다.** `/admin` 파기 시 등록된 **총대 본인 학교 이메일(`ADMIN_EMAIL`) 6자리 승인번호** + 비밀번호 재입력 + 확인 문구(`PURGE-ALL-SIGNATURES`) + 확인 창을 모두 통과해야 합니다. |
 | **실시간 보안 관제** | `/admin` 대시보드에서 최근 24시간 보안 이벤트(관리자 로그인 실패, 세션·CSRF 거부, OTP 잠금, 차단 건수 등)를 확인하고, 선택 시크릿 `ALERT_WEBHOOK_URL`로 Slack·Discord 실시간 알림을 받을 수 있습니다. |
 
@@ -58,9 +59,9 @@ Claude Code, Codex, Cursor, Antigravity 등 AI 코딩 도구에서 이 폴더를
 OO대학교 학생총회 소집 요구 서명 사이트 만들어서 배포해줘
 ```
 
-1. AI가 324개 대학 프리셋에서 학교와 허용 이메일 도메인을 찾아 확인을 요청합니다.
-2. 안건, 총대 정보, 도메인, 발송 메일 서비스(`resend`/`brevo`/`ses`), 파기 승인용 총대 학교 이메일(`ADMIN_EMAIL`)을 한 번에 확인합니다.
-3. API 키·토큰 같은 비밀값은 채팅창에 적지 않고 본인 컴퓨터의 터미널 입력란 또는 `0600 .secrets.local`에만 넣도록 안전하게 안내합니다.
+1. AI가 324개 대학 프리셋에서 학교와 허용 이메일 도메인을 찾아 확정하고, **제출하고 싶은 현안**을 먼저 물어 정식 학생총회 상정 안건(`agendaTitle`·`agendaSummary`·`agendaItems`)을 함께 정리합니다.
+2. 총대 정보, 공개 도메인, 발송 메일 서비스(`resend`/`brevo`/`ses`), 학생 본인 확인 및 파기 승인용 총대 학교 이메일(`ADMIN_EMAIL`)을 한 번에 확인합니다.
+3. API 키·토큰 같은 비밀값은 채팅창에 적지 않고 본인 컴퓨터의 터미널 입력란 또는 `0600 .secrets.local`에만 넣도록 안내한 뒤, 로컬 터미널에서 **`npm run verify:organizer`**로 개설자가 해당 학교 학생(재학생·졸업생)이 맞는지 6자리 이메일 OTP로 직접 인증합니다.
 4. 배포 완료 후 국내 접속·보안 헤더·SEO 검증까지 마치고, 서명 마감 뒤에는 `"signatures.csv를 한글/PDF 법률문서로 만들어줘"`라고 말하면 제출용 `.hwpx`·`.pdf`까지 완성합니다.
 
 ---
@@ -102,7 +103,7 @@ cp site.config.example.json site.config.json
 npm run preset:apply -- --id <presetId> --json
 ```
 
-### 3단계 · 시크릿 준비 및 Cloudflare 자동 세팅
+### 3단계 · 개설자 학생 본인 확인 및 Cloudflare 자동 세팅
 
 [.env.example](.env.example)을 참고해 필요한 키만 본인 기기의 `.secrets.local`(권한 `0600`, Git 자동 제외)에 넣거나, 명령 실행 시 비공개 터미널 프롬프트에 직접 입력합니다.
 
@@ -111,10 +112,13 @@ npm run preset:apply -- --id <presetId> --json
 npm run doctor -- --json
 npm run verify:mail-dns -- --json
 
-# 2) D1(apac)·Turnstile·KR 전용 WAF·Edge Rate Limit·도메인 자동 생성
+# 2) 개설자 학교 학생 본인 확인 (본인 학교 이메일로 6자리 OTP 발송·터미널 검증, 미인증 시 배포 차단)
+npm run verify:organizer -- --json
+
+# 3) D1(apac)·Turnstile·KR 전용 WAF·Edge Rate Limit·도메인 자동 생성
 npm run cf:provision -- --json
 
-# 3) 메일 API 키, ADMIN_EMAIL(필수), ALERT_WEBHOOK_URL(선택), 암호화 키 주입
+# 4) 메일 API 키, 인증 완료된 ADMIN_EMAIL(필수), ALERT_WEBHOOK_URL(선택), 암호화 키 주입
 npm run cf:secrets -- --json
 ```
 
@@ -166,6 +170,6 @@ npm run doc:export -- \
 
 - [HANDOFF.md](HANDOFF.md) — 총대 인수인계, 접수 마감, 명부 제출, 승인 파기 절차
 - [SECURITY.md](SECURITY.md) — 취약점 비공개 신고 및 Zero-Gap 보안 기준
-- [SECURITY-AUDIT.md](SECURITY-AUDIT.md) — 전수 보안 감사 및 62개 적대적 테스트 검증 결과
+- [SECURITY-AUDIT.md](SECURITY-AUDIT.md) — 전수 보안 감사 및 63개 적대적 테스트 검증 결과
 - [NOTICE.md](NOTICE.md) — 대학 명칭·상표권 비제휴 고지
 - [LICENSE](LICENSE) — MIT License

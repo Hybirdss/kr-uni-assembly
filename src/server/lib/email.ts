@@ -1,14 +1,18 @@
 import { AwsClient } from "aws4fetch"
-import { preset } from "../../generated/preset"
 import type { Env } from "../env"
 
+type MailEnv = Pick<
+  Env,
+  "MAIL_FROM" | "EMAIL_PROVIDER" | "RESEND_API_KEY" | "BREVO_API_KEY" | "AWS_ACCESS_KEY_ID" | "AWS_SECRET_ACCESS_KEY" | "AWS_SES_REGION"
+>
+
 export async function sendOtpEmail(
-  env: Env,
+  env: MailEnv,
   to: string,
   otp: string,
   challengeId: string,
-  purpose: "sign" | "withdraw" | "purge" = "sign",
-  shortKo = preset.shortKo,
+  purpose: "sign" | "withdraw" | "purge" | "organizer",
+  shortKo: string,
 ) {
   const from = env.MAIL_FROM
   if ([to, from, shortKo].some(value => !value || /[\r\n\0]/.test(value)) ||
@@ -16,12 +20,16 @@ export async function sendOtpEmail(
     throw new Error("Invalid mail parameters")
   }
   const ref = challengeId.slice(0, 8)
-  const purge = purpose === "purge"
-  const subject = "[" + shortKo + "] " + (purge ? "서명 명부 영구 파기 승인번호" : "이메일 인증번호")
-  const text = (purge ? "파기 승인번호 " : "인증번호 ") + otp + "\n요청 번호 " + ref +
-    (purge ? "\n본인이 요청하지 않았다면 즉시 관리자 비밀번호를 교체하세요." : "")
-  const html = "<p>" + (purge ? "파기 승인번호" : "인증번호") + " <strong>" + otp + "</strong></p><p>요청 번호 " + ref + "</p>" +
-    (purge ? "<p>본인이 요청하지 않았다면 즉시 관리자 비밀번호를 교체하세요.</p>" : "")
+  const [title, label, note] = {
+    sign: ["이메일 인증번호", "인증번호", ""],
+    withdraw: ["이메일 인증번호", "인증번호", ""],
+    purge: ["서명 명부 영구 파기 승인번호", "파기 승인번호", "본인이 요청하지 않았다면 즉시 관리자 비밀번호를 교체하세요."],
+    organizer: ["개설자(총대) 학생 본인 확인 인증번호", "개설자 본인 확인 번호", "본인이 사이트 개설을 진행 중이 아니라면 이 메일을 무시하세요."],
+  }[purpose]
+  const subject = "[" + shortKo + "] " + title
+  const text = label + " " + otp + "\n요청 번호 " + ref + (note ? "\n" + note : "")
+  const html = "<p>" + label + " <strong>" + otp + "</strong></p><p>요청 번호 " + ref + "</p>" +
+    (note ? "<p>" + note + "</p>" : "")
   if (/https?:\/\/|mailto:/i.test(text + html)) throw new Error("Forbidden link")
   const headers = {
     "Auto-Submitted": "auto-generated",
